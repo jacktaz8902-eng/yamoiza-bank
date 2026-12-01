@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>YAMOIZA BANK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --card: #ffffff;
+    --ink: #16181d;
+    --sub: #6b7280;
+    --faint: #9ca3af;
+    --line: #eceef1;
+    --brand: #c8102e;
+    --navy: #1c2a3a;
+    --in: #1f5fd1;
+    --in-soft: #eaf1fd;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; background: var(--bg); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  @media (min-width: 520px) { body { background: #dfe2e6; } .app { box-shadow: 0 0 40px rgba(0,0,0,.12); } }
+
+  .top {
+    position: sticky; top: 0; z-index: 10;
+    background: #fff;
+    padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { font-weight: 700; font-size: 18px; letter-spacing: -.01em; color: var(--navy); }
+  .logo .o { color: var(--brand); }
+  .logo small { font-size: 12px; font-weight: 700; margin-left: 3px; color: var(--navy); }
+  .top .sp { flex: 1; }
+  .top .pg { font-size: 13px; color: var(--sub); }
+
+  .acct { margin: 14px 12px 12px; background: var(--navy); color: #fff; border-radius: 18px; padding: 18px 18px 16px; position: relative; overflow: hidden; }
+  .acct::after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(200,16,46,.35); }
+  .acct .nm { font-size: 13px; opacity: .8; position: relative; }
+  .acct .no { font-size: 13px; opacity: .65; margin-top: 2px; letter-spacing: .02em; position: relative; }
+  .acct .bal { font-size: 28px; font-weight: 700; margin: 14px 0 2px; letter-spacing: -.01em; position: relative; }
+  .acct .bal span { font-size: 17px; font-weight: 600; margin-left: 2px; }
+  .acct .asof { font-size: 12px; opacity: .6; position: relative; }
+
+  .filters { position: sticky; top: calc(50px + env(safe-area-inset-top)); z-index: 9; background: var(--bg); padding: 4px 12px 10px; }
+  .seg { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button {
+    flex: none; font: inherit; font-size: 13px; font-weight: 600;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid #dcdfe4; background: #fff; color: var(--sub);
+    cursor: pointer;
+  }
+  .seg button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .seg + .seg { margin-top: 8px; }
+  .seg.small button { font-size: 12px; padding: 6px 12px; }
+
+  .month { margin: 0 12px 14px; background: var(--card); border-radius: 16px; overflow: hidden; }
+  .mhead { padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+  .mhead .m { font-size: 17px; font-weight: 700; }
+  .sum { display: flex; gap: 8px; margin: 10px 0 0; }
+  .sum div { flex: 1; background: #f7f8fa; border-radius: 10px; padding: 8px 10px; }
+  .sum dt { font-size: 11px; color: var(--sub); }
+  .sum dd { margin: 2px 0 0; font-size: 14px; font-weight: 700; }
+  .sum .i dd { color: var(--in); }
+
+  .tx { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+  .tx:last-child { border-bottom: 0; }
+  .tx .d { width: 38px; flex: none; text-align: center; }
+  .tx .d b { display: block; font-size: 16px; line-height: 1.1; }
+  .tx .d small { font-size: 11px; color: var(--faint); }
+  .tx .ic { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: #f2f3f5; }
+  .tx .mid { flex: 1; min-width: 0; }
+  .tx .t { font-weight: 600; font-size: 15px; display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; white-space: nowrap; }
+  .tx .k { font-size: 12px; color: var(--faint); margin-top: 2px; }
+  .tx .amt { text-align: right; flex: none; }
+  .tx .amt b { display: block; font-size: 15px; font-weight: 700; }
+  .tx .amt small { font-size: 12px; color: var(--faint); }
+  .tx.in .amt b { color: var(--in); }
+  .tx.big .amt b { font-size: 16px; }
+
+  /* 급여·무통장입금 강조 */
+  .tx.key { background: var(--in-soft); }
+  .tx.key .ic { background: #fff; }
+  .tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; background: var(--in); color: #fff; white-space: nowrap; }
+  .tag.red { background: var(--brand); }
+  .tx.huge { background: linear-gradient(90deg, #fff4d6, #fffaf0); }
+  .tx.huge .amt b { color: #b45309; font-size: 17px; }
+  @media (max-width: 380px) { .tx { gap: 10px; padding: 13px 12px; } .tx .d { width: 26px; } .tx .ic { width: 32px; height: 32px; font-size: 15px; } }
+
+  .empty { margin: 30px 12px; text-align: center; color: var(--faint); font-size: 14px; }
+  .foot { text-align: center; font-size: 11px; color: var(--faint); padding: 8px 16px 0; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo">YAM<span class="o">O</span>IZA<small>BANK</small></div>
+    <div class="sp"></div>
+    <div class="pg">거래내역 조회</div>
+  </header>
+
+  <section class="acct">
+    <div class="nm">입출금통장 · 예금주 황간호</div>
+    <div class="no">1004-25-071893</div>
+    <div class="bal" id="bal"></div>
+    <div class="asof">2025.10.25 기준 잔액</div>
+  </section>
+
+  <div class="filters">
+    <div class="seg" id="months"></div>
+    <div class="seg small" id="kinds"></div>
+  </div>
+
+  <main id="list"></main>
+  <p class="foot">조회 기간 2025.07.01 ~ 2025.10.31<br>YAMOIZA BANK 고객센터 1588-0000</p>
+</div>
+
+<script>
+// [date, 내용, 찾으신 금액(출금), 맡기신 금액(입금), 잔액] — 통장 사진 그대로
+const TX = [
+  ['2025-07-01', '건강보험료', 128000, 0, 4372000],
+  ['2025-07-05', 'KKT 통신사', 89000, 0, 4283000],
+  ['2025-07-15', '마트', 86400, 0, 4196600],
+  ['2025-07-22', '쇼핑', 1219000, 0, 2977600],
+  ['2025-07-25', '급여', 0, 3200000, 6177600],
+  ['2025-07-25', '적금', 300000, 0, 5877600],
+  ['2025-07-25', '신용카드', 1400700, 0, 4476900],
+  ['2025-08-01', '건강보험료', 128000, 0, 4348900],
+  ['2025-08-05', 'KKT 통신사', 89000, 0, 4259900],
+  ['2025-08-16', '축의금', 200000, 0, 4059900],
+  ['2025-08-20', '온라인 쇼핑', 930200, 0, 3129700],
+  ['2025-08-25', '급여', 0, 3200000, 6329700],
+  ['2025-08-25', '적금', 300000, 0, 6029700],
+  ['2025-08-25', '신용카드', 1217600, 0, 4812100],
+  ['2025-09-01', '건강보험료', 128000, 0, 4684100],
+  ['2025-09-05', 'KKT 통신사', 89000, 0, 4595100],
+  ['2025-09-22', '무통장입금', 0, 2000000, 6595100],
+  ['2025-09-25', '급여', 0, 3200000, 9795100],
+  ['2025-09-25', '적금', 300000, 0, 9495100],
+  ['2025-09-25', '신용카드', 1601000, 0, 7894100],
+  ['2025-09-29', 'G 백화점', 4000000, 0, 3894100],
+  ['2025-10-01', '건강보험료', 128000, 0, 3766100],
+  ['2025-10-05', 'KKT 통신사', 89000, 0, 3677100],
+  ['2025-10-10', '무통장입금', 0, 20000000, 23677100],
+  ['2025-10-20', '갤로리백화점', 6320000, 0, 17357100],
+  ['2025-10-25', '급여', 0, 3200000, 20557100],
+  ['2025-10-25', '적금', 500000, 0, 20057100],
+  ['2025-10-25', '신용카드', 2204200, 0, 17852900],
+];
+
+const ICON = {
+  '건강보험료': '🏥', 'KKT 통신사': '📱', '마트': '🛒', '쇼핑': '🛍️', '온라인 쇼핑': '📦',
+  '급여': '💼', '적금': '🐷', '신용카드': '💳', '축의금': '💐', '무통장입금': '🏦',
+  'G 백화점': '👜', '갤로리백화점': '💎',
+};
+const KIND = {
+  '급여': '급여이체', '무통장입금': '무통장 입금', '적금': '자동이체', '건강보험료': '자동이체',
+  'KKT 통신사': '자동이체', '신용카드': '카드대금 결제', '축의금': '이체',
+};
+const won = n => n.toLocaleString('ko-KR');
+const DAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+document.getElementById('bal').innerHTML = won(TX[TX.length - 1][4]) + '<span>원</span>';
+
+let month = 'all', kind = 'all';
+const months = [['all', '전체'], ['10', '10월'], ['09', '9월'], ['08', '8월'], ['07', '7월']];
+const kinds = [['all', '전체'], ['in', '입금'], ['out', '출금']];
+function seg(el, opts, get, set) {
+  el.innerHTML = '';
+  opts.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+    b.className = get() === v ? 'on' : '';
+    b.onclick = () => { set(v); render(); };
+    el.appendChild(b);
+  });
+}
+
+function render() {
+  seg(document.getElementById('months'), months, () => month, v => month = v);
+  seg(document.getElementById('kinds'), kinds, () => kind, v => kind = v);
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const byMonth = {};
+  TX.forEach(r => { const m = r[0].slice(5, 7); (byMonth[m] = byMonth[m] || []).push(r); });
+  let shown = 0;
+  Object.keys(byMonth).sort().reverse().forEach(m => {
+    if (month !== 'all' && month !== m) return;
+    const all = byMonth[m];
+    const rows = all.filter(r => kind === 'all' || (kind === 'in' ? r[3] > 0 : r[2] > 0)).slice().reverse();
+    if (!rows.length) return;
+    shown += rows.length;
+    const totIn = all.reduce((s, r) => s + r[3], 0), totOut = all.reduce((s, r) => s + r[2], 0);
+    const sec = document.createElement('section'); sec.className = 'month';
+    sec.innerHTML = '<div class="mhead"><div class="m">2025년 ' + Number(m) + '월</div>' +
+      '<dl class="sum"><div class="i"><dt>입금</dt><dd>+' + won(totIn) + '원</dd></div>' +
+      '<div><dt>출금</dt><dd>-' + won(totOut) + '원</dd></div></dl></div>';
+    rows.forEach(([date, name, out, inn, bal]) => {
+      const d = new Date(date + 'T00:00:00');
+      const isIn = inn > 0;
+      const key = name === '급여' || name === '무통장입금';
+      const row = document.createElement('div');
+      row.className = 'tx' + (isIn ? ' in' : '') + (key ? ' key' : '') + (inn >= 10000000 ? ' huge' : '') + (out >= 1000000 ? ' big' : '');
+      const tag = name === '무통장입금' ? '<span class="tag red">무통장</span>' : name === '급여' ? '<span class="tag">급여</span>' : '';
+      row.innerHTML =
+        '<div class="d"><b>' + d.getDate() + '</b><small>' + DAY[d.getDay()] + '</small></div>' +
+        '<div class="ic">' + (ICON[name] || '💸') + '</div>' +
+        '<div class="mid"><div class="t"></div><div class="k">' + (KIND[name] || '체크카드 결제') + '</div></div>' +
+        '<div class="amt"><b>' + (isIn ? '+' + won(inn) : '-' + won(out)) + '</b><small>잔액 ' + won(bal) + '</small></div>';
+      row.querySelector('.t').textContent = name;
+      if (tag) row.querySelector('.t').insertAdjacentHTML('beforeend', tag);
+      sec.appendChild(row);
+    });
+    list.appendChild(sec);
+  });
+  if (!shown) list.innerHTML = '<p class="empty">거래내역이 없습니다</p>';
+}
+render();
+</script>
+</body>
+</html>
