@@ -174,7 +174,8 @@ const KIND = {
   '급여': '급여이체', '무통장입금': '무통장 입금', '적금': '자동이체', '건강보험료': '자동이체',
   'KKT 통신사': '자동이체', '신용카드': '카드대금 결제', '축의금': '이체',
 };
-const won = n => n.toLocaleString('ko-KR');
+const DEP = (who, time) => '입금자 ' + who + ' · ' + time + ' ATM';
+const won = n =>n.toLocaleString('ko-KR');
 const DAY = ['일', '월', '화', '수', '목', '금', '토'];
 
 document.getElementById('bal').innerHTML = won(TX[TX.length - 1][4]) + '<span>원</span>';
@@ -221,7 +222,7 @@ function render() {
       row.innerHTML =
         '<div class="d"><b>' + d.getDate() + '</b><small>' + DAY[d.getDay()] + '</small></div>' +
         '<div class="ic">' + (ICON[name] || '💸') + '</div>' +
-        '<div class="mid"><div class="t"></div><div class="k">' + (KIND[name] || '체크카드 결제') + '</div></div>' +
+        '<div class="mid"><div class="t"></div><div class="k">' + (who ? DEP(who, time) : KIND[name] ||'체크카드 결제') + '</div></div>' +
         '<div class="amt"><b>' + (isIn ? '+' + won(inn) : '-' + won(out)) + '</b><small>잔액 ' + won(bal) + '</small></div>';
       row.querySelector('.t').textContent = name;
       if (tag) row.querySelector('.t').insertAdjacentHTML('beforeend', tag);
